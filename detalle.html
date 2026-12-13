@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es-CR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATERUM Visor · Propiedad</title>
+  <link rel="icon" href="assets/aterum-icon.svg">
+  <link rel="stylesheet" href="v3.css">
+  <link rel="stylesheet" href="v31.css">
+  <link rel="stylesheet" href="v32.css">
+  <link rel="stylesheet" href="tour.css">
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="./" aria-label="ATERUM Visor, inicio">
+      <img src="assets/aterum-logo.svg" alt="ATERUM"><span>Visor</span>
+    </a>
+    <a id="back" class="button quiet" href="./?diseno=explore">← Volver al explorador</a>
+  </header>
+  <main class="detail">
+    <header class="detail-title">
+      <p class="kicker" id="property-state"></p>
+      <h1 id="property-title">Propiedad</h1>
+      <p class="location" id="property-location"></p>
+    </header>
+    <div class="detail-grid">
+      <section class="viewer" aria-label="Visor del inmueble">
+        <div class="viewer-toolbar">
+          <nav class="mode-list" id="mode-list" aria-label="Modos del visor"></nav>
+          <div class="viewer-actions">
+            <button class="button quiet" id="advanced" type="button" aria-pressed="false" hidden>Herramientas avanzadas</button>
+            <button class="button quiet" id="viewer-fullscreen" type="button" hidden>Pantalla completa</button>
+          </div>
+        </div>
+        <div class="stage" id="stage">
+          <p class="stage-status" id="stage-status" role="status">Cargando propiedad…</p>
+        </div>
+      </section>
+      <aside class="detail-side">
+        <section id="environment" class="environment" aria-label="Inventario territorial" hidden></section>
+        <details class="detail-info" id="property-info-panel" hidden>
+          <summary>Información del inmueble</summary>
+          <div id="property-details"></div>
+        </details>
+      </aside>
+    </div>
+  </main>
+  <script type="module" src="detail.js"></script>
+</body>
+</html>

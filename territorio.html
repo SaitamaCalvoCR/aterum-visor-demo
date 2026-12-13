@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es-CR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ATERUM · Visor inmobiliario</title>
+  <link rel="icon" href="assets/aterum-icon.svg">
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="territorial.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+  <link rel="stylesheet" href="territorio-v3.css">
+  <link rel="stylesheet" href="v32.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="ATERUM, inicio"><img src="assets/aterum-logo.svg" alt="ATERUM"></a>
+    <span class="header-title">Visor inmobiliario</span>
+    <label class="picker">Inmueble <select id="property-switch" aria-label="Inmueble"></select></label>
+    <button id="shareView" class="outline">Compartir</button>
+  </header>
+  <span id="shareStatus" class="share-status" role="status"></span>
+  <main class="workspace">
+    <aside class="sidebar" id="property-panel">
+      <div class="intro"><h1 id="title">Inmueble</h1><p id="location"></p><p id="local-badge" hidden>Revisión técnica local</p></div>
+      <nav aria-label="Vistas del inmueble">
+        <button id="btnMapa" aria-pressed="true" aria-controls="vistaMapa">Explorar</button>
+        <button id="btn3D" aria-pressed="false" aria-controls="vista3D" hidden>Modelo 3D</button>
+        <button id="btnInfo" aria-pressed="false" aria-controls="vistaInfo">Propiedad y fuentes</button>
+      </nav>
+      <div id="modules" class="modules" aria-label="Exploración territorial"></div>
+      <section id="module-content" class="context-card" aria-live="polite"></section>
+      <section class="territory-controls">
+        <details id="layer-panel"><summary>Capas avanzadas</summary><div id="layers"></div></details>
+        <div id="opacity-panel" hidden><label>Opacidad de ortofoto <input id="opacity" type="range" min="0" max="100" value="100"></label></div>
+        <section id="profile" hidden>
+          <h2>Perfil del terreno</h2>
+          <p id="terrain-summary"></p>
+          <p id="profile-status" role="status"></p>
+          <div class="profile-actions"><button class="outline" id="draw">Dibujar</button><button class="outline" id="finish" disabled>Finalizar</button><button class="outline" id="clear">Limpiar</button><button class="outline" id="csv" disabled>CSV</button></div>
+          <svg id="chart" viewBox="0 0 320 130" aria-label="Elevación por distancia"></svg>
+          <input id="sample" type="range" min="0" aria-label="Muestra del perfil" hidden>
+          <output id="profile-reading"></output>
+        </section>
+        <div id="slope-legend" hidden></div>
+      </section>
+      <div id="layer-status" role="status"></div>
+    </aside>
+    <div class="content">
+      <section id="vistaMapa" class="view map-view" aria-label="Mapa del inmueble">
+        <div id="map"></div>
+        <p id="mapStatus" class="notice" role="status">Cargando propiedad…</p>
+        <div class="map-scales" aria-label="Escala de exploración">
+          <button id="fit" disabled>Centrar propiedad</button><button id="nearby" disabled>Entorno</button><button id="region" disabled>Regional</button>
+        </div>
+        <div class="map-dock"><div id="base-options" aria-label="Mapa base"></div><button id="fullscreen" title="Pantalla completa" aria-label="Pantalla completa">⛶</button></div>
+        <p id="tile-status" role="status"></p>
+        <button id="collapse-panel" class="outline" aria-controls="property-panel" aria-expanded="true">Ocultar panel</button>
+      </section>
+      <section id="vista3D" class="view model-view" aria-labelledby="modelTitle" hidden>
+        <div class="view-heading"><h2 id="modelTitle">Modelo 3D</h2><button class="outline" id="resetCamera" disabled>Restablecer cámara</button></div>
+        <div class="camera-controls" aria-label="Controles de cámara">
+          <button class="outline" data-camera="top" disabled>Desde arriba</button><button class="outline" data-camera="front" disabled>Frontal</button><button class="outline" data-camera="side" disabled>Lateral</button><button class="outline" data-camera="orbit" disabled>Rotar</button><button class="outline" data-camera="in" disabled>Acercar</button><button class="outline" data-camera="out" disabled>Alejar</button><button class="outline" data-camera="left" disabled>←</button><button class="outline" data-camera="right" disabled>→</button>
+          <button class="outline" data-camera="up" aria-label="Desplazar arriba" disabled>↑</button><button class="outline" data-camera="down" aria-label="Desplazar abajo" disabled>↓</button>
+        </div>
+        <div id="viewer3d"><p id="modelStatus" class="model-status" role="status">Cargando modelo…</p></div>
+        <p class="model-footer">Arrastra para girar. Usa la rueda o dos dedos para acercar o desplazar. Visualización independiente.</p>
+      </section>
+      <section id="vistaInfo" class="view info-view" aria-labelledby="infoTitle" hidden>
+        <h2 id="infoTitle">Propiedad</h2>
+        <div id="property-info"></div>
+        <div class="gallery" id="media"></div>
+        <section class="source-card"><h3>Fuentes y disponibilidad</h3><ul id="sources"></ul><ul id="notices"></ul><ul id="availability"></ul></section>
+      </section>
+    </div>
+  </main>
+  <script src="vendor/leaflet.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

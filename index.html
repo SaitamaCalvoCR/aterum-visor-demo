@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es-CR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f3ef">
+  <title>ATERUM Visor · Exploración inmobiliaria</title>
+  <link rel="icon" href="assets/aterum-icon.svg">
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="v3.css">
+  <link rel="stylesheet" href="v31.css">
+  <link rel="stylesheet" href="v32.css">
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="./" aria-label="ATERUM Visor, inicio">
+      <img src="assets/aterum-logo.svg" alt="ATERUM"><span>Visor</span>
+    </a>
+    <nav id="variant-nav" aria-label="Variantes"></nav>
+  </header>
+  <main id="main">
+    <section id="comparison" class="comparison">
+      <header class="intro">
+        <p class="kicker">ATERUM Visor · V3.1</p>
+        <h1>Laboratorio de diseño</h1>
+        <p>Compara las tres interfaces con la misma colección de proyectos fotogramétricos.</p>
+      </header>
+      <div id="concepts" class="concepts"></div>
+      <footer class="comparison-note"><p id="edition"></p><p>Cartografía de referencia · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></p></footer>
+    </section>
+    <section id="explorer" class="explorer" hidden>
+      <header class="explorer-header">
+        <h1 id="explorer-title"></h1>
+        <button class="button quiet" id="compare-selected" type="button" disabled>Comparar (0/2)</button>
+        <div class="view-switch" id="view-switch" aria-label="Distribución de la vista" hidden></div>
+        <form id="filters" class="filters" aria-label="Filtrar propiedades">
+          <label class="query"><span>Buscar</span><input name="q" type="search" placeholder="Nombre o ubicación"></label>
+          <label id="location-filter" hidden><span id="location-label">Ubicación</span><select name="ubicacion" aria-labelledby="location-label"></select></label>
+          <label id="type-filter" hidden><span id="type-label">Tipo</span><select name="tipo" aria-labelledby="type-label"></select></label>
+          <label id="price-filter" hidden><span>Precio máximo</span><input name="precio" type="number" min="0" step="any"></label>
+          <label id="area-filter" hidden><span>Superficie mínima (m²)</span><input name="area" type="number" min="0" step="any"></label>
+          <button type="reset" class="button quiet" id="clear-filters" hidden>Limpiar</button>
+        </form>
+      </header>
+      <div class="explorer-layout">
+        <section class="catalog-panel" id="catalog-panel" aria-label="Catálogo de propiedades">
+          <div class="catalog-heading"><p id="results" role="status">Cargando catálogo…</p><button class="button quiet" id="collapse-catalog" aria-controls="properties" aria-expanded="true" hidden>Ocultar</button></div>
+          <label class="catalog-selector" id="project-selector" hidden>Proyecto <select aria-label="Proyecto"><option value="">Seleccionar</option></select></label>
+          <div class="properties" id="properties"></div>
+          <p class="catalog-credit" id="catalog-credit" hidden>Imágenes cartográficas · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></p>
+        </section>
+        <section class="map-panel" id="map-panel" aria-label="Mapa de sectores">
+          <div id="overview-map"></div>
+          <div class="map-dock"><div id="map-bases" aria-label="Mapa base"></div><button id="clear-aerial" class="button quiet" type="button" hidden>Volver a cartografía</button><button id="fit-sectors" class="button quiet" type="button">Ver sectores</button></div>
+          <p id="map-status" role="status"></p>
+          <p class="map-caption">Ubicaciones por sector</p>
+        </section>
+      </div>
+    </section>
+  </main>
+  <p class="visually-hidden" id="compare-status" role="status"></p>
+  <dialog class="compare-dialog" id="compare-dialog" aria-labelledby="compare-title">
+    <header><h2 id="compare-title">Comparar propiedades</h2><form method="dialog"><button class="button quiet">Cerrar</button></form></header>
+    <div class="comparison-body"></div>
+  </dialog>
+  <script src="vendor/leaflet.js"></script>
+  <script type="module" src="explorer.js"></script>
+</body>
+</html>

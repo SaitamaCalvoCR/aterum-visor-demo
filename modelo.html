@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es-CR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATERUM · Modelo fotogramétrico</title>
+  <link rel="stylesheet" href="v3.css">
+  <link rel="stylesheet" href="v31.css">
+  <link rel="stylesheet" href="v32.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+</head>
+<body class="model-body">
+  <div class="model-toolbar" aria-label="Controles del modelo">
+    <button class="button quiet" id="reset" disabled>Restablecer cámara</button>
+    <button class="button quiet" data-camera="panorama" disabled>Panorámica</button>
+    <button class="button quiet" data-camera="top" disabled>Cenital</button>
+    <button class="button quiet" data-camera="front" disabled>Frontal</button>
+    <button class="button quiet" data-camera="side" disabled>Lateral</button>
+    <button class="button quiet" data-camera="orbit" disabled>Rotar</button>
+    <button class="button quiet" data-camera="in" aria-label="Acercar" disabled>＋</button>
+    <button class="button quiet" data-camera="out" aria-label="Alejar" disabled>−</button>
+    <button class="button quiet" id="model-fullscreen" disabled>Pantalla completa</button>
+  </div>
+  <div id="vista3D" class="model-canvas"><div id="model-message" class="model-message" role="status">Cargando modelo 3D…</div></div>
+  <script type="module" src="model.js"></script>
+</body>
+</html>
