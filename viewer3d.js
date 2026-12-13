@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {aerialNavigation} from './aerial-navigation.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
@@ -14,23 +15,14 @@ export async function createViewer(container, status, modelURL, options = {}) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(42, 1, .1, 2000);
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
-  controls.dampingFactor = .08;
-  controls.screenSpacePanning = true;
-  let visible = true, frame = 0, observer, transition, dirty = true;
+  let visible = true, frame = 0, observer, navigation, dirty = true;
   controls.addEventListener('change', () => {dirty = true;});
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const render = () => {
     if (!visible) return;
-    if (transition) {
-      const t = Math.min(1, (performance.now() - transition.start) / 650);
-      camera.position.lerpVectors(transition.from, transition.to, t * t * (3 - 2 * t));
-      controls.target.lerpVectors(transition.targetFrom, transition.targetTo, t * t * (3 - 2 * t));
-      if (t === 1) transition = null;
-    }
-    controls.update();
-    camera.updateMatrixWorld(); options.onFrame?.();
-    if (dirty || transition) {renderer.render(scene, camera); dirty = false;}
+    const moving = navigation.update(performance.now());
+    camera.updateMatrixWorld();
+    options.onFrame?.();
+    if (dirty || moving) {renderer.render(scene, camera); dirty = false;}
     frame = requestAnimationFrame(render);
   };
   try {
@@ -39,45 +31,16 @@ export async function createViewer(container, status, modelURL, options = {}) {
     });
     scene.add(gltf.scene);
     const box = new THREE.Box3().setFromObject(gltf.scene);
-    const center = box.getCenter(new THREE.Vector3());
-    const size = box.getSize(new THREE.Vector3());
-    const radius = size.length() / 2;
-    camera.near = radius / 1000; camera.far = radius * 100;
-    controls.minDistance = radius * .04; controls.maxDistance = radius * 8;
-    function move(to, target, smooth = true) {
-      transition = null;
-      if (smooth && !reducedMotion) transition = {from: camera.position.clone(), to, targetFrom: controls.target.clone(), targetTo: target, start: performance.now()};
-      else {camera.position.copy(to); controls.target.copy(target); controls.update();}
-    }
-    controls.addEventListener('start', () => {transition = null; options.onManual?.();});
-    function distance() {return radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.min(1, camera.aspect) * .92;}
-    function reset(smooth = true) {
-      move(center.clone().add(new THREE.Vector3(...(options.direction || [.65, .95, 1])).normalize().multiplyScalar(distance())), center.clone(), smooth);
-    }
-    function action(name) {
-      const target = controls.target.clone(), offset = camera.position.clone().sub(target);
-      if (['top','front','side'].includes(name)) {
-        const direction = options.views?.[name] || {top:[0,1,.001],front:[0,.35,1],side:[1,.35,0]}[name];
-        move(center.clone().add(new THREE.Vector3(...direction).normalize().multiplyScalar(distance())), center.clone());
-      } else if (name === 'orbit') {
-        move(target.clone().add(offset.applyAxisAngle(new THREE.Vector3(0,1,0), Math.PI / 6)), target);
-      } else if (name === 'in' || name === 'out') {
-        const length = THREE.MathUtils.clamp(offset.length() * (name === 'in' ? .75 : 1.33), controls.minDistance, controls.maxDistance);
-        move(target.clone().add(offset.setLength(length)), target);
-      } else {
-        const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
-        const up = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
-        const delta = (name === 'left' || name === 'right' ? right : up).multiplyScalar(offset.length() * .08 * (name === 'left' || name === 'down' ? -1 : 1));
-        move(camera.position.clone().add(delta), target.add(delta));
-      }
-    }
+    navigation = aerialNavigation(camera, controls, gltf.scene, box, options);
+    const {reset, action, move} = navigation;
     function resize() {
       const width = container.clientWidth, height = container.clientHeight;
       if (!width || !height) return;
       camera.aspect = width / height;
+      navigation.resize();
       camera.updateProjectionMatrix(); renderer.setSize(width, height, false); dirty = true;
     }
-    resize(); reset(false);
+    resize();
     observer = new ResizeObserver(resize); observer.observe(container);
     status.hidden = true;
     renderer.domElement.addEventListener('webglcontextlost', event => {
@@ -91,8 +54,8 @@ export async function createViewer(container, status, modelURL, options = {}) {
       cancelAnimationFrame(frame);
       if (visible) { resize(); render(); }
     }
-    
-    const visibility = () => setVisible(!document.getElementById('vista3D').hidden);
+
+    const visibility = () => setVisible(!container.hidden);
     document.addEventListener('visibilitychange', visibility);
     const vector = xyz => Array.isArray(xyz) && xyz.length === 3 && xyz.every(Number.isFinite)
       ? new THREE.Vector3(...xyz) : null;
@@ -138,7 +101,7 @@ export async function createViewer(container, status, modelURL, options = {}) {
       renderer.domElement.remove();
     }
     return {reset, setVisible, action, dispose, pose, project,
-      hasPoint:xyz => Boolean(vector(xyz) && box.containsPoint(vector(xyz))), stop:() => {transition = null;}};
+      hasPoint:xyz => Boolean(vector(xyz) && box.containsPoint(vector(xyz))), stop:navigation.stop};
   } catch (error) {
     visible = false; cancelAnimationFrame(frame); observer?.disconnect();
     controls.dispose(); renderer.dispose(); renderer.domElement.remove();

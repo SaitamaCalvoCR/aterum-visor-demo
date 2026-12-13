@@ -6,6 +6,21 @@ const container = $("vista3D");
 const message = $("model-message");
 const cameraActions = document.querySelectorAll("[data-camera]");
 let model, extras, loading = false, released = false, still;
+const rotation = document.querySelector('[data-camera="orbit"]');
+rotation.title = "Girar 30° · Mantén pulsado para rotación continua";
+let held = false, holdTimer;
+rotation.onpointerdown = event => {
+  if (event.button !== 0 || rotation.disabled) return;
+  rotation.setPointerCapture(event.pointerId);
+  held = false;
+  holdTimer = setTimeout(() => {
+    held = true;
+    extras?.stop();
+    model?.action("auto");
+  },500);
+};
+rotation.onpointerup = rotation.onpointercancel = () => clearTimeout(holdTimer);
+rotation.oncontextmenu = event => event.preventDefault();
 $("model-fullscreen").hidden = parent !== window;
 
 window.releaseModel = () => {
@@ -44,6 +59,8 @@ async function load() {
     const compactDevice = matchMedia("(max-width: 650px)").matches || (navigator.deviceMemory ?? Infinity) <= 4;
     const file = compactDevice && asset.archivo_movil ? asset.archivo_movil : asset.archivo;
     model = await createViewer(container, message, pack.url(file), {direction, views,
+      propertyId:state.key, navigation:asset.navegacion,
+      onRotation:active => rotation.setAttribute("aria-pressed",String(active)),
       onFrame:() => extras?.update(), onManual:() => extras?.stop()});
     if (released) return window.releaseModel();
     extras = modelExtras(container, document.querySelector(".model-toolbar"), model, asset, pack);
@@ -66,7 +83,15 @@ async function load() {
 }
 
 $("reset").onclick = () => {extras?.stop(); model?.reset();};
-for (const button of cameraActions) button.onclick = () => {
+for (const button of cameraActions) button.onclick = event => {
+  if (button === rotation) {
+    if (held && event.detail) {held=false;return;}
+    if (rotation.getAttribute("aria-pressed")==="true" || event.shiftKey) {
+      extras?.stop();
+      model?.action("auto");
+      return;
+    }
+  }
   extras?.stop();
   if (button.dataset.camera === "panorama") model?.reset();
   else model?.action(button.dataset.camera);
